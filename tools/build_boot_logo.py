@@ -45,17 +45,43 @@ DEFAULT_ICON_PATH = os.path.join(REPO_ROOT, "docs", "icons", "icon.png")
 DEFAULT_OUT_PATH = os.path.join(SCRIPT_DIR, "rom_assets", "logo_classy.bin")
 
 
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    for path in (FONT_PATH, "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if os.path.isfile(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
 def render_logo_image(icon_path: str, size: int = 320) -> Image.Image:
-    """Renders a logo image centered on a 480x360 black canvas.
-    A target size of 320px yields a 230px wide wordmark from docs/icons/icon.png,
-    matching the footprint of the previous boot logo while preserving optical centering.
+    """Renders the boot logo on a 480x360 canvas: the white Classy wordmark of the icon, centred on black with a
+    soft grey glow behind it, a thin line and a small line of text under it. The panel is RGB565, so a little noise
+    is added before the conversion (see to_rgb565_bytes): the glow then has no visible bands.
     """
     icon = Image.open(icon_path).convert("RGBA")
-    icon_resized = icon.resize((size, size), Image.Resampling.LANCZOS)
+    # The wordmark is the bright part of the icon (the icon is white text on a black disc)
+    luma = np.asarray(icon.convert("L"), dtype=np.float32)
+    ys, xs = np.where(luma > 128)
+    word = icon.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).convert("L")
+    width = 270
+    word = word.resize((width, max(1, round(word.height * width / word.width))), Image.Resampling.LANCZOS)
 
-    canvas = Image.new("RGB", (W, H), (0, 0, 0))
-    offset = ((W - size) // 2, (H - size) // 2)
-    canvas.paste(icon_resized, offset, icon_resized)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    cy = H * 0.46
+    dist = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - cy) / (H * 0.62)) ** 2)
+    glow = np.clip(1.0 - dist, 0.0, 1.0) ** 1.6
+    base = (4.0 + glow * 30.0)[..., None] * np.array([1.0, 1.0, 1.12], dtype=np.float32)
+    canvas = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB")
+
+    top = int(cy - word.height / 2 - 14)
+    canvas.paste(Image.new("RGB", word.size, (255, 255, 255)), ((W - word.width) // 2, top), word)
+    draw = ImageDraw.Draw(canvas)
+    line_y = top + word.height + 16
+    draw.line([(W // 2 - 50, line_y), (W // 2 + 50, line_y)], fill=(90, 90, 98), width=1)
+    font = _font(15)
+    text = "FOR INNIOASIS Y2"
+    spaced = " ".join(text)
+    box = draw.textbbox((0, 0), spaced, font=font)
+    draw.text(((W - (box[2] - box[0])) / 2 - box[0], line_y + 14), spaced, font=font, fill=(130, 130, 140))
     return canvas
 
 
@@ -72,7 +98,11 @@ def render_text_image(text: str) -> Image.Image:
 
 
 def to_rgb565_bytes(img: Image.Image) -> bytes:
-    arr = np.asarray(img.convert("RGB")).astype(np.uint16)
+    # Noise of less than one RGB565 step (fixed seed: the same logo every time) hides the colour bands of the glow
+    rng = np.random.default_rng(565)
+    noise = rng.integers(0, 8, size=(img.height, img.width, 3), dtype=np.int32)
+    noise[:, :, 1] >>= 1
+    arr = np.minimum(np.asarray(img.convert("RGB")).astype(np.int32) + noise, 255).astype(np.uint16)
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     px565 = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
     return px565.astype("<u2").tobytes()
@@ -154,4 +184,5 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "wb") as f:
         f.write(data)
+    img.save(os.path.splitext(out_path)[0] + "_preview.png") if os.environ.get("LOGO_PREVIEW") else None
     print(f"Wrote {out_path} ({len(data)} bytes, partition limit is 3145728)")

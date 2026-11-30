@@ -889,5 +889,13 @@
   "Sync cancelled": "Sync cancelled",
   "Sort by Year": "Sort by Year",
   "No Duplicates in Playlists": "No Duplicates in Playlists",
-  "Already in Playlist": "Already in Playlist"
+  "Already in Playlist": "Already in Playlist",
+  "Audiobook Series": "Audiobook Series",
+  "No Audiobooks Found": "No Audiobooks Found",
+  "Series Cover Flow": "Series Cover Flow",
+  "Audiobook Series Cover Flow": "Audiobook Series Cover Flow",
+  "Audiobook Speed": "Audiobook Speed",
+  "Time left": "Time left",
+  "Stop Sleep Timer": "Stop Sleep Timer",
+  "left": "left"
 }

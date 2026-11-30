@@ -889,5 +889,13 @@
   "Sync cancelled": "Sincronización cancelada",
   "Sort by Year": "Ordenar por año",
   "No Duplicates in Playlists": "Sin duplicados en las listas",
-  "Already in Playlist": "Ya está en la lista"
+  "Already in Playlist": "Ya está en la lista",
+  "Audiobook Series": "Series de audiolibros",
+  "No Audiobooks Found": "No se encontraron audiolibros",
+  "Series Cover Flow": "Cover Flow de series",
+  "Audiobook Series Cover Flow": "Cover Flow de series de audiolibros",
+  "Audiobook Speed": "Velocidad de audiolibros",
+  "Time left": "Tiempo restante",
+  "Stop Sleep Timer": "Detener temporizador de apagado",
+  "left": "restantes"
 }

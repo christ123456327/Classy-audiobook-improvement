@@ -2,7 +2,7 @@ Binary assets for the flashable `rom.zip`, kept in the repo so ROM builds are re
 
 ## `logo_classy.bin` — the one to actually use
 
-**Classy**, white logo centered on black, 480×360 (the Y1's real panel resolution). This is what goes into new `rom.zip` builds as `logo.bin` (picked up automatically by `scripts/build-rom.sh`). Generated from `docs/icons/icon.png` by [`tools/build_boot_logo.py`](../build_boot_logo.py):
+**Classy**, the white wordmark on black with a soft grey glow, a thin line and "FOR INNIOASIS Y2" under it, 480×360 (the Y1's real panel resolution). This is what goes into new `rom.zip` builds as `logo.bin` (picked up automatically by `scripts/build-rom.sh`). Generated from `docs/icons/icon.png` by [`tools/build_boot_logo.py`](../build_boot_logo.py):
 
 ```bash
 python3 tools/build_boot_logo.py docs/icons/icon.png tools/rom_assets/logo_classy.bin

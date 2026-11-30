@@ -889,5 +889,13 @@
   "Sync cancelled": "同期をキャンセルしました",
   "Sort by Year": "年で並べ替え",
   "No Duplicates in Playlists": "プレイリスト内の重複なし",
-  "Already in Playlist": "既にプレイリストにあります"
+  "Already in Playlist": "既にプレイリストにあります",
+  "Audiobook Series": "オーディオブックシリーズ",
+  "No Audiobooks Found": "オーディオブックが見つかりません",
+  "Series Cover Flow": "シリーズカバーフロー",
+  "Audiobook Series Cover Flow": "オーディオブックシリーズのカバーフロー",
+  "Audiobook Speed": "オーディオブックの再生速度",
+  "Time left": "残り時間",
+  "Stop Sleep Timer": "スリープタイマーを停止",
+  "left": "残り"
 }
